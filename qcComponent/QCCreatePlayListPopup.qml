@@ -4,18 +4,26 @@ import Qt5Compat.GraphicalEffects
 import "../theme"
 import "../singletonComponent"
 
+/**
+ * 新建歌单弹出框组件
+ * 允许用户输入歌单名称并创建新的歌单
+ */
 Popup {
     id: control
 
+    /** 确认创建信号 */
     signal confirm()
+
+    /** 取消创建信号 */
     signal cancel()
 
     width: 400
     height: 180
-    modal: true
+    modal: true           // 模态对话框
     anchors.centerIn: parent
-    closePolicy: Popup.NoAutoClose
+    closePolicy: Popup.NoAutoClose  // 不自动关闭
 
+    /** 背景模糊遮罩层 */
     Overlay.modal: Rectangle {
         GaussianBlur {
             anchors.fill: parent
@@ -23,8 +31,9 @@ Popup {
             source: control.parent
         }
     }
-    background: Item {
 
+    /** 弹出框背景（含颜色叠加和阴影） */
+    background: Item {
         Rectangle {
             id: popupBackground
             anchors.fill: parent
@@ -48,13 +57,16 @@ Popup {
         }
     }
 
+    /** 弹出框内容区域 */
     contentItem: Item {
         Column {
             width: parent.width
             height: parent.height
             spacing: 20
             padding: 15
-            Item { // 标题
+
+            /** 标题 */
+            Item {
                 width: parent.width - parent.padding*2
                 height: children[0].height
                 Text {
@@ -64,13 +76,17 @@ Popup {
                     text: "新建歌单"
                 }
             }
-            Rectangle {  // 输入歌单标题
+
+            /** 歌单名称输入区域 */
+            Rectangle {
                 width: parent.width - parent.padding *2
                 height: 30
                 anchors.horizontalCenter: parent.horizontalCenter
                 radius: 8
                 color: "#" + ThemeManager.theme.backgroundColor
-                TextField { // 输入框
+
+                /** 文本输入框 */
+                TextField {
                     id: nameTextField
                     property Popup popup: Popup {
                         width: 0
@@ -83,7 +99,6 @@ Popup {
                     anchors.centerIn: parent
                     placeholderText: "请输入歌单标题"
                     text: ""
-    //                                    validator: RegularExpressionValidator {regularExpression: /{0,12}/ }
                     font.pointSize: 12
                     color: "#"+ ThemeManager.theme.fontColor
                     background: Rectangle {
@@ -94,12 +109,14 @@ Popup {
                         popup.open()
                     }
                 }
-
             }
 
-            Row { // 确定取消
+            /** 确定/取消按钮行 */
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 15
+
+                /** 添加按钮 */
                 Rectangle {
                     width: 80
                     height: 40
@@ -111,7 +128,6 @@ Popup {
                         anchors.centerIn: parent
                         color: "#"+ThemeManager.theme.fontColor
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -123,6 +139,8 @@ Popup {
                         }
                     }
                 }
+
+                /** 取消按钮 */
                 Rectangle {
                     width: 80
                     height: 40
@@ -134,7 +152,6 @@ Popup {
                         anchors.centerIn: parent
                         color: "#"+ThemeManager.theme.fontColor
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -145,13 +162,11 @@ Popup {
                         }
                     }
                 }
-
             }
-
-
         }
 
-        Rectangle { // 退出按钮
+        /** 右上角关闭按钮（X 形状） */
+        Rectangle {
             property bool isHoverd: false
             width: 35
             height: width
@@ -162,6 +177,8 @@ Popup {
             anchors.topMargin: 2
             color: if(isHoverd) return "#1F"+ ThemeManager.theme.iconColor
                    else return "#00000000"
+
+            /** 两条旋转矩形构成 X 图标 */
             Rectangle {
                 width: parent.width / 2
                 height: 3
@@ -183,7 +200,6 @@ Popup {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-
                     control.close()
                     control.destroy()
                     control.cancel()
@@ -196,8 +212,5 @@ Popup {
                 }
             }
         }
-
     }
-
-
 }

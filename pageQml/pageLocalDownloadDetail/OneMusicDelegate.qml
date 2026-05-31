@@ -6,18 +6,21 @@ import "./pageLocalDownloadDetail.js" as PageLocalDownloadJS
 import  "../../singletonComponent"
 
 /*
-    本地与下载 单曲委托项
+    本地与下载 单首歌曲委托项
+    显示歌曲序号、收藏按钮、下载按钮、歌名、艺术家、专辑、时长
 */
 
 Rectangle {
     property bool isHoverd: false
-    property int localCurrent: -1
+    property int localCurrent: -1  // 本地下载索引，>=0表示已下载到本地
     width: musicLocalDownloadPage.width - 80
     height: 80
     radius: 12
+    // 背景色：选中->半透明主题色，悬停->浅半透明，默认->透明
     color: if(musicLocalDownloadPageListView.currentIndex === index) return  "#3F" + thisTheme.iconColor
     else if(isHoverd) return  "#2F" + thisTheme.iconColor
     else return Qt.rgba(0,0,0,0)
+    // 父对象变化时自动水平居中
     onParentChanged: {
         if(parent != null) {
             anchors.horizontalCenter = parent.horizontalCenter
@@ -27,12 +30,15 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
+
+        // 左键双击：播放歌曲
         onDoubleClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
                 PageLocalDownloadJS.addPlayOneMusic(index,localCurrent)
             }
         }
 
+        // 左键单击：选中；右键单击：打开右键菜单
         onClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
                 musicLocalDownloadPageListView.currentIndex = index
@@ -47,12 +53,15 @@ Rectangle {
         onExited: {
             parent.isHoverd = false
         }
+
+        // 歌曲信息行
         Row {
             width: parent.width - 20
             height: parent.height - 20
             anchors.centerIn: parent
             spacing: 10
 
+            // 序号 + 收藏 + 下载
             Row {
                 width: 70
                 height: 30
@@ -66,6 +75,7 @@ Rectangle {
                     text: index+1
                     color: "#"+ thisTheme.fontColor
                 }
+                // 收藏按钮
                 QCToolTipButton {
                     id: favoriteBtn
                     property bool isFavorite: false
@@ -93,6 +103,7 @@ Rectangle {
                     }
                 }
 
+                // 下载按钮
                 QCToolTipButton {
                     id: downloadBtn
                     width: 30
@@ -115,17 +126,15 @@ Rectangle {
                             p_musicDownload.addTask(url,ar + " - "+contentData[index].name,contentData[index].id)
                             p_musicDownload.startDownload(contentData[index].id,contentData[index])
                         }
-
                         p_musicRes.getMusicUrl({id:contentData[index].id,callBack:musicUrlcallBack})
                     }
                     Component.onCompleted: {
                        localCurrent = p_musicDownload.loaclIndexOf(contentData[index].id)
                     }
                 }
-
-
             }
 
+            // 歌曲名
             Text {
                 width: parent.width * .3
                 horizontalAlignment: Text.AlignLeft
@@ -136,11 +145,12 @@ Rectangle {
                 text: contentData[index].name
                 color: "#"+ thisTheme.fontColor
             }
+
+            // 艺术家列表
             Row {
                 id: artistsList
                 property int thisIndex: index
                 width: parent.width *.3 - 40
-
                 clip: true
                 spacing: 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -182,7 +192,6 @@ Rectangle {
                                 func()
                                 rightContent.push({callBack:func,name:"artist: "+ getArtistInfo.name ,data: {}})
                             }
-
                             onEntered: {
                                 parent.isHoverd = true
                             }
@@ -191,8 +200,8 @@ Rectangle {
                             }
                         }
 
+                        // 自适应宽度算法
                         function surplusWidth() {
-
                             let ch = null
                             let allWidth = 0
                             for(let i = 0; i <= artistsText.currentIndex;i++) {
@@ -203,25 +212,22 @@ Rectangle {
                                 elide = Text.ElideNone
                                 width = contentWidth
                             } else {
-
                                 if(width - Math.abs(surplusW) < width) {
                                     elide = Text.ElideRight
                                     width = width - Math.abs(surplusW)
                                 } else {
                                     width = 0
                                 }
-
                             }
                         }
                     }
                     Component.onCompleted: {
                         artistsList.height = itemAt(0).height
                     }
-
                 }
-
             }
 
+            // 专辑名
             MouseArea {
                 property bool isHoverd: false
                 width: parent.width *.3 - 80
@@ -240,9 +246,7 @@ Rectangle {
                     }
                     func()
                     rightContent.push({callBack:func,name:"album: "+ getAlbumInfo.name ,data: {}})
-
                 }
-
                 onEntered: {
                     isHoverd = true
                 }
@@ -262,7 +266,7 @@ Rectangle {
                 }
             }
 
-
+            // 时长
             Text {
                 width: parent.width *.1
                 horizontalAlignment: Text.AlignLeft
@@ -274,8 +278,5 @@ Rectangle {
                 color: "#"+ thisTheme.fontColor
             }
         }
-
     }
-
-
 }

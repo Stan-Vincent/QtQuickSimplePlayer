@@ -1,4 +1,4 @@
-// AddThemePopup.qml
+// AddThemePopup.qml - 添加主题弹出框
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 2.15
@@ -7,17 +7,23 @@ import "../"
 import "../../theme"
 
 /*
-    添加主题弹出框
-*/
+ * 添加自定义主题的弹出框组件
+ * 提供主题名称、背景色（主/次）、图标色（主/次）、文字颜色的输入和实时预览
+ */
 Popup {
     id: addThemePopup
+
+    /** 当前编辑的主题对象，默认类型为 "user" */
     property QCTheme thisTheme: QCTheme { name: "未定义";type: "user"}
+
     width: 800
     height: 400
     modal: true
     padding: 0
     anchors.centerIn: parent
     closePolicy: Popup.NoAutoClose
+
+    /** 背景模糊遮罩 */
     Overlay.modal: Rectangle {
         color: "#2F00FFFF"
         GaussianBlur {
@@ -27,6 +33,7 @@ Popup {
         }
     }
 
+    /** 可滚动的主题编辑区域 */
     Flickable {
         anchors.fill: parent
         Column {
@@ -34,23 +41,32 @@ Popup {
             height: parent.height
             padding: 15
             spacing: 20
+
+            /** 主内容行：左侧预览 + 右侧配置 */
             Row {
                 width: parent.width - parent.padding *2
                 height: children[1].height
                 spacing: 15
+
+                /** 左侧：主题预览区 */
                 Column {
                     width: parent.width * .3
                     height: addThemePopup.getAllHeight(children,spacing)
                     spacing: 10
+
                     Column {
                         width: 200
                         height: addThemePopup.getAllHeight(children,spacing)
                         spacing: 5
+
+                        /** 迷你主题预览 */
                         QCMiniPage {
                             thisTheme: addThemePopup.thisTheme
                             width: 200
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
+
+                        /** 预览标签 */
                         Text {
                            text: "主页预览"
                            font.pointSize: 12
@@ -58,19 +74,22 @@ Popup {
                            color: "#"+ themeConfigLabel.thisTheme.fontColor
                         }
                     }
-
-
                 }
+
+                /** 右侧：主题参数配置区 */
                 Column {
                     width: parent.width * .7
                     height: addThemePopup.getAllHeight(children,spacing)
                     spacing: 10
-                    Row { // 主题名修改
+
+                    /** 主题名修改行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题
+                        /** 标题 */
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
@@ -81,9 +100,10 @@ Popup {
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        /** 名称输入框 */
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -93,7 +113,7 @@ Popup {
                                 height: children[0].height
                                 anchors.centerIn: parent
                                 spacing: 5
-                                TextField { // 输入框
+                                TextField {
                                     id: nameTextField
                                     property Popup popup: Popup {
                                         width: 0
@@ -106,7 +126,6 @@ Popup {
                                     placeholderText: "未定义"
                                     text: ""
                                     anchors.verticalCenter: parent.verticalCenter
-//                                    validator: RegularExpressionValidator {regularExpression: /{0,12}/ }
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                     topInset: (height-contentHeight)/2
@@ -114,10 +133,11 @@ Popup {
                                         color: "#00000000"
                                         border.width: 0
                                     }
+
+                                    /** 输入内容同步到主题对象 */
                                     onTextEdited: {
                                         addThemePopup.thisTheme.name = text
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -126,12 +146,14 @@ Popup {
                         }
                     }
 
-                    Row { // 背景颜色控制
+                    /** 背景颜色控制行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题 颜色球
+                        /** 标题 + 颜色预览球 */
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
@@ -148,9 +170,10 @@ Popup {
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        /** 十六进制颜色值输入框 */
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -167,7 +190,7 @@ Popup {
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                 }
-                                TextField { // 输入框
+                                TextField {
                                     id: backgroundColorTextField
                                     property Popup popup: Popup {
                                         width: 0
@@ -179,6 +202,7 @@ Popup {
                                     placeholderText: "FAF2F1"
                                     text: ""
                                     anchors.verticalCenter: parent.verticalCenter
+                                    /** 正则验证：6位十六进制字符 */
                                     validator: RegularExpressionValidator {regularExpression: /^[a-fA-F0-9]{6}$/}
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
@@ -194,7 +218,6 @@ Popup {
                                             addThemePopup.thisTheme.backgroundColor = placeholderText
                                         }
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -210,12 +233,13 @@ Popup {
                         }
                     }
 
-                    Row { // 背景颜色(次选)控制
+                    /** 背景颜色(次选)控制行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题 颜色球
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
@@ -232,9 +256,9 @@ Popup {
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -251,7 +275,7 @@ Popup {
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                 }
-                                TextField { // 输入框
+                                TextField {
                                     id: backgroundColor_2TextField
                                     property Popup popup: Popup {
                                         width: 0
@@ -279,7 +303,6 @@ Popup {
                                             addThemePopup.thisTheme.backgroundColor_2 = placeholderText
                                         }
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -295,12 +318,13 @@ Popup {
                         }
                     }
 
-                    Row { // 图标颜色控制
+                    /** 图标颜色控制行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题 颜色球
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
@@ -317,9 +341,9 @@ Popup {
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -336,7 +360,7 @@ Popup {
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                 }
-                                TextField { // 输入框
+                                TextField {
                                     id: iconColorTextField
                                     property Popup popup: Popup {
                                         width: 0
@@ -363,7 +387,6 @@ Popup {
                                             addThemePopup.thisTheme.iconColor = placeholderText
                                         }
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -379,12 +402,13 @@ Popup {
                         }
                     }
 
-                    Row { // 图标颜色(次选)控制
+                    /** 图标颜色(次选)控制行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题 颜色球
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
@@ -401,9 +425,9 @@ Popup {
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -420,7 +444,7 @@ Popup {
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                 }
-                                TextField { // 输入框
+                                TextField {
                                     property Popup popup: Popup {
                                         width: 0
                                         height: 0
@@ -446,7 +470,6 @@ Popup {
                                             addThemePopup.thisTheme.iconColor_2 = placeholderText
                                         }
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -462,31 +485,32 @@ Popup {
                         }
                     }
 
-                    Row { // 字体颜色控制
+                    /** 字体颜色控制行 */
+                    Row {
                         width: parent.width
                         height: 40
                         spacing: 15
 
-                        Row { // 标题 颜色球
+                        Row {
                             width: parent.width * 0.3
                             height: parent.height
                             spacing: 10
-                            Rectangle { // 颜色球
+                            Rectangle {
                                 width: 40
                                 height: width
                                 radius: 100
                                 color: "#"+ addThemePopup.thisTheme.fontColor
                             }
-                            Text { // 标题
+                            Text {
                                 width: parent.width - 40 - parent.spacing
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "文本颜色"
                                 font.pointSize: 13
                                 color: "#"+ themeConfigLabel.thisTheme.fontColor
                             }
-
                         }
-                        Rectangle { // 输入框
+
+                        Rectangle {
                             width: parent.width *.5 - parent.spacing*2
                             height: parent.height
                             color: "#"+ themeConfigLabel.thisTheme.backgroundColor
@@ -503,7 +527,7 @@ Popup {
                                     font.pointSize: 12
                                     color: "#"+ themeConfigLabel.thisTheme.fontColor
                                 }
-                                TextField { // 输入框
+                                TextField {
                                     id: fontColorTextField
                                     property Popup popup: Popup {
                                         width: 0
@@ -530,7 +554,6 @@ Popup {
                                             addThemePopup.thisTheme.fontColor = placeholderText
                                         }
                                     }
-
                                     onPressed: {
                                         popup.open()
                                     }
@@ -545,13 +568,15 @@ Popup {
                             color: "#"+ themeConfigLabel.thisTheme.fontColor
                         }
                     }
-
                 }
             }
 
+            /** 底部操作按钮：添加 / 取消 */
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 15
+
+                /** 添加按钮 */
                 Rectangle {
                     width: 80
                     height: 40
@@ -563,7 +588,6 @@ Popup {
                         anchors.centerIn: parent
                         color: "#"+themeConfigLabel.thisTheme.fontColor
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -573,6 +597,8 @@ Popup {
                         }
                     }
                 }
+
+                /** 取消按钮 */
                 Rectangle {
                     width: 80
                     height: 40
@@ -584,7 +610,6 @@ Popup {
                         anchors.centerIn: parent
                         color: "#"+themeConfigLabel.thisTheme.fontColor
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -593,10 +618,10 @@ Popup {
                         }
                     }
                 }
-
             }
-
         }
+
+        /** 右上角关闭按钮（X 形状） */
         Rectangle {
             property bool isHoverd: false
             width: 35
@@ -639,11 +664,10 @@ Popup {
                 }
             }
         }
+    }
 
-   }
-
+    /** 弹出框背景（含颜色叠加和阴影） */
     background: Item {
-
         Rectangle {
             id: popupBackground
             anchors.fill: parent
@@ -668,9 +692,15 @@ Popup {
     }
 
     Component.onCompleted: {
-
+        // 初始化完成回调
     }
 
+    /**
+     * 计算一组子项的总高度（含间距）
+     * @param children 子项数组
+     * @param spacing 间距
+     * @return 总高度
+     */
     function getAllHeight(children,spacing) {
         var h = 0
         for(var i = 0;i < children.length;i++) {
@@ -683,6 +713,4 @@ Popup {
         h += (children.length-1) *spacing
         return h
     }
-
 }
-

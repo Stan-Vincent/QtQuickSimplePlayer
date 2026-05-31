@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageMusicFavoriteDetail.js" as PageMusicFavoriteJS
 
 /*
-    喜欢歌单 头部部分
+    我喜欢的音乐 顶部组件
+    显示歌单封面、名称"我喜欢的音乐"、全部播放按钮、列表表头
 */
 
 Item {
@@ -20,10 +21,14 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 40
         spacing: 20
+
+        // 歌单信息区域：封面 + 文本
         Row {
             width: parent.width
             height: 200
             spacing: 20
+
+            // 封面图（取列表第一首的封面）
             RoundImage {
                 id: playListDetailCoverImg
                 width: parent.height
@@ -31,10 +36,14 @@ Item {
                 source: contentData.length > 0 ? contentData[0].coverImg : ""
                 sourceSize: Qt.size(240,240)
             }
+
+            // 文字信息
             Column {
                 width: parent.width - playListDetailCoverImg.width - parent.spacing
                 anchors.verticalCenter: playListDetailCoverImg.verticalCenter
                 spacing: 15
+
+                // 类型标签
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -44,6 +53,8 @@ Item {
                     color: "#FF" + thisTheme.iconColor
                     text: "歌单"
                 }
+
+                // 名称
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -53,6 +64,8 @@ Item {
                     color: "#"+ thisTheme.fontColor
                     text: "我喜欢的音乐"
                 }
+
+                // 描述（预留空位）
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -63,13 +76,15 @@ Item {
                     text: ""
                 }
             }
-
         }
 
+        // 操作按钮行
         Row {
             width: parent.width
             height: 55
             spacing: 15
+
+            // 全部播放按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -84,7 +99,6 @@ Item {
                 onExited: {
                     scale = 1
                 }
-
                 Behavior on scale {
                     ScaleAnimator {
                         duration: 200
@@ -96,6 +110,7 @@ Item {
                 }
             }
 
+            // 添加到播放列表按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -108,6 +123,7 @@ Item {
             }
         }
 
+        // 列表表头
         Row {
             width: parent.width - 30
             height: children[0].contentHeight
@@ -163,9 +179,6 @@ Item {
                 text: "时长"
                 color: "#"+ thisTheme.fontColor
             }
-
         }
-
     }
 }
-

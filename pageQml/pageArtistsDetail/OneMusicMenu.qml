@@ -8,8 +8,9 @@ import  "../../singletonComponent"
 
 /*
     歌手页热门单曲 右键菜单
+    提供播放、下一首播放、添加到歌单、下载等功能
 */
-QCMenu { // 右键菜单
+QCMenu {
     id: rightMenu
     property int playListCurrent: -1
     width: 200
@@ -21,7 +22,9 @@ QCMenu { // 右键菜单
         radius: 8
         color: "#"+ ThemeManager.theme.backgroundColor_2
     }
-    QCMenuItem { // 播放
+
+    // 播放
+    QCMenuItem {
         width: rightMenu.width
         text: "播放"
         textColor: "#"+ ThemeManager.theme.fontColor
@@ -57,7 +60,8 @@ QCMenu { // 右键菜单
         }
     }
 
-    QCMenuItem { // 下一首播放
+    // 下一首播放
+    QCMenuItem {
         width: rightMenu.width
         text: "下一首播放"
         textColor: "#"+ ThemeManager.theme.fontColor
@@ -88,12 +92,12 @@ QCMenu { // 右键菜单
             p_music_Player.thisPlayListInfo.splice(p_music_Player.thisPlayingCurrent+1,0,contentData[index])
             p_music_Player.thisPlayListInfoChanged()
             p_music_Player.thisPlayingCurrentChanged()
-
             console.log("PageMusicPlayListDetail.qml: 已添加："+JSON.stringify(musicInfo[0]))
         }
     }
 
-    QCMenuItem { // 添加到指定歌单
+    // 添加到歌单
+    QCMenuItem {
         width: rightMenu.width
         text: "添加到歌单"
         textColor: "#"+ ThemeManager.theme.fontColor
@@ -110,11 +114,11 @@ QCMenu { // 右键菜单
                 cmp.open()
             }
         }
-
     }
     MenuSeparator{}
 
-    QCMenuItem { // 下载音乐
+    // 下载
+    QCMenuItem {
         width: rightMenu.width
         text: "下载"
         textColor: "#"+ ThemeManager.theme.fontColor
@@ -128,7 +132,6 @@ QCMenu { // 右键菜单
             let id = p_music_Player.thisPlayListInfo[index].id
             let artists = p_music_Player.thisPlayListInfo[index].artists
             let name = p_music_Player.thisPlayListInfo[index].name
-
             var musicUrlcallBack = res=> {
                 var url = res.data.url
                 if(!url) {
@@ -140,9 +143,7 @@ QCMenu { // 右键菜单
                 p_musicDownload.addTask(url,ar + " - "+name,id)
                 p_musicDownload.startDownload(id,p_music_Player.thisPlayListInfo[index])
             }
-
             p_musicRes.getMusicUrl({id: id,callBack:musicUrlcallBack})
         }
     }
-
 }

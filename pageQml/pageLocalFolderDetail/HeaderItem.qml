@@ -7,23 +7,25 @@ import "../../theme"
 import "./pageLocalFolderDetail.js" as PageLocalFolderJS
 
 /*
-    歌单 头部部分
+    本地文件夹 顶部组件
+    显示标题"文件夹"、添加文件夹按钮、已添加文件夹数量、分类切换栏、编辑文件夹弹窗
 */
 
 Column {
     id: header
-
     width: parent.width - (localFolderPageListView.leftMargin + localFolderPageListView.rightMargin)
     height: PageLocalFolderJS.getAllHeight(children,spacing)
     anchors.horizontalCenter: parent.horizontalCenter
     spacing: 15
 
+    // 标题和操作区域
     Column {
         id: localFolderTitle
         width: parent.width
         height: PageLocalFolderJS.getAllHeight(children,spacing)
         spacing: 10
 
+        // 标题行
         Row {
             width: parent.width
             height: 50
@@ -41,6 +43,7 @@ Column {
                     color: "#FF" + thisTheme.fontColor
                 }
             }
+            // 添加文件夹按钮
             QCToolTipButton {
                 id: musicPlayModeIcon
                 width: 50
@@ -54,9 +57,9 @@ Column {
                     folderDialog.open()
                 }
             }
-
         }
 
+        // 文件夹数量提示
         Text {
             width: contentWidth
             height: contentHeight
@@ -65,6 +68,7 @@ Column {
             color: "#AF" + thisTheme.fontColor
         }
 
+        // 分类切换栏 + 编辑文件夹按钮
         Item {
             width: parent.width
             height: headerSelect.height
@@ -92,11 +96,11 @@ Column {
                             headerSelect.width = w
                             headerSelect.height = h
                         }
-
                     }
                 }
             }
 
+            // 编辑文件夹按钮
             Item {
                 width: parent.width - headerSelect.width
                 height: children[0].height
@@ -116,7 +120,6 @@ Column {
                         onClicked: {
                             let popup = editFolderPopupCmp.createObject(windowPage)
                             popup.open()
-
                         }
                         onEntered: {
                             parent.isHoverd = true
@@ -128,9 +131,9 @@ Column {
                 }
             }
         }
-
     }
 
+    // 分类选择按钮委托
     Component {
         id: headerSelectDelegate
         Rectangle {
@@ -172,6 +175,7 @@ Column {
         }
     }
 
+    // 编辑文件夹弹窗组件
     Component {
         id: editFolderPopupCmp
         Popup {
@@ -184,6 +188,7 @@ Column {
             anchors.centerIn: parent
             closePolicy: Popup.NoAutoClose
 
+            // 模糊背景遮罩
             Overlay.modal: Rectangle {
                 GaussianBlur {
                     anchors.fill: parent
@@ -191,8 +196,9 @@ Column {
                     source: control.parent
                 }
             }
-            background: Item {
 
+            // 弹窗背景
+            background: Item {
                 Rectangle {
                     id: popupBackground
                     anchors.fill: parent
@@ -215,12 +221,15 @@ Column {
                     source: popupBackground
                 }
             }
+
+            // 弹窗内容
             contentItem: Item {
                 id: contentItemRoot
                 Column {
                     width: parent.width
                     height: parent.height
 
+                    // 标题
                     Item {
                         id: titleText
                         width: parent.width - 20
@@ -235,6 +244,8 @@ Column {
                             color: "#AF" + thisTheme.fontColor
                         }
                     }
+
+                    // 文件夹列表（可滚动）
                     Flickable {
                         id: contentItem
                         width: parent.width
@@ -244,11 +255,13 @@ Column {
                             handleHeight: 8
                             handleNormalColor: "#1F" + thisTheme.iconColor
                         }
+
                         Column {
                             width: parent.width - 20
                             height: foldersData.length*contentItemHeight + (foldersData.length-1) * spacing
                             anchors.horizontalCenter: parent.horizontalCenter
 
+                            // 每个文件夹对应一个CheckBox
                             Repeater {
                                 id: checkBoxRepeater
                                 model: localFolderPage.foldersData.length
@@ -259,25 +272,27 @@ Column {
                                     CheckBox {
                                         id: checkBox
                                         anchors.verticalCenter: parent.verticalCenter
-                                        checkState: Qt.Checked
+                                        checkState: Qt.Checked  // 默认勾选
                                         font.pointSize: 12
                                         text: localFolderPage.foldersData[index].url.slice(8)
                                     }
                                 }
                             }
                         }
-
                     }
 
+                    // 底部按钮：确定 + 添加文件夹
                     Item {
                         id: footerItem
                         width: parent.width - 20
                         height: 60
                         anchors.horizontalCenter: parent.horizontalCenter
-                        Row { // 确定 添加
+                        Row {
                             anchors.horizontalCenter: parent.horizontalCenter
                             height: parent.height
                             spacing: 15
+
+                            // 确定按钮
                             Rectangle {
                                 width: 80
                                 height: 40
@@ -289,7 +304,6 @@ Column {
                                     anchors.centerIn: parent
                                     color: "#"+ThemeManager.theme.fontColor
                                 }
-
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
@@ -300,6 +314,8 @@ Column {
                                     }
                                 }
                             }
+
+                            // 添加文件夹按钮
                             Rectangle {
                                 width: 90
                                 height: 40
@@ -311,23 +327,20 @@ Column {
                                     anchors.centerIn: parent
                                     color: "#"+ThemeManager.theme.fontColor
                                 }
-
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         folderDialog.open()
-
                                     }
                                 }
                             }
-
                         }
-
                     }
                 }
 
-                Rectangle { // 退出按钮
+                // 退出（关闭）按钮
+                Rectangle {
                     property bool isHoverd: false
                     width: 35
                     height: width
@@ -337,6 +350,7 @@ Column {
                     anchors.topMargin: 5
                     color: if(isHoverd) return "#1F"+ ThemeManager.theme.iconColor
                            else return "#00000000"
+                    // X号上部分
                     Rectangle {
                         width: parent.width / 2
                         height: 3
@@ -345,6 +359,7 @@ Column {
                         rotation: 45
                         color: "#"+ ThemeManager.theme.iconColor
                     }
+                    // X号下部分
                     Rectangle {
                         width: parent.width / 2
                         height: 3
@@ -358,7 +373,6 @@ Column {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-
                             control.close()
                             control.destroy()
                         }
@@ -371,6 +385,7 @@ Column {
                     }
                 }
 
+                // 根据勾选状态更新文件夹列表
                 function updateFoldersData() {
                     let t = []
                     for(let i = 0; i < foldersData.length;i++) {
@@ -381,11 +396,7 @@ Column {
                     foldersData = t
                     localFolderPage.dataValueChanged()
                 }
-
-
             }
         }
     }
-
-
 }

@@ -4,9 +4,16 @@ import Qt5Compat.GraphicalEffects
 import "../theme"
 import "../singletonComponent"
 
+/**
+ * 选择添加歌单弹出框组件
+ * 将音乐添加到指定歌单，展示所有可用歌单列表供用户选择
+ */
 Popup {
     id: control
+
+    /** 要添加到歌单的音乐信息 */
     property var musicInfo: null
+
     width: 500
     height: 500
     modal: true
@@ -14,6 +21,7 @@ Popup {
     anchors.centerIn: parent
     closePolicy: Popup.NoAutoClose
 
+    /** 背景模糊遮罩 */
     Overlay.modal: Rectangle {
         GaussianBlur {
             anchors.fill: parent
@@ -21,8 +29,9 @@ Popup {
             source: control.parent
         }
     }
-    background: Item {
 
+    /** 弹出框背景（含颜色叠加和阴影） */
+    background: Item {
         Rectangle {
             id: popupBackground
             anchors.fill: parent
@@ -46,12 +55,15 @@ Popup {
         }
     }
 
+    /** 弹出框内容 */
     contentItem: Column {
+        /** 头部区域：标题 + 新建歌单入口 + 关闭按钮 */
         Item {
             id: header
             width: parent.width
             height: 150
             anchors.horizontalCenter: parent.horizontalCenter
+
             Column {
                 width: parent.width
                 height: titleText.height + 80
@@ -59,7 +71,9 @@ Popup {
                 topPadding: 10
                 leftPadding: 10
                 rightPadding: 10
-                Item { // 标 题
+
+                /** 标题 "选择歌单" */
+                Item {
                     id: titleText
                     width: parent.width - parent.leftPadding - parent.rightPadding
                     height: 60
@@ -72,6 +86,7 @@ Popup {
                     }
                 }
 
+                /** 新建歌单入口 */
                 Rectangle {
                     width: control.width
                     height: 80
@@ -82,6 +97,8 @@ Popup {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
+
+                        /** 点击创建新的歌单组件 */
                         onClicked: {
                             let cmp = Qt.createComponent("QCCreatePlayListPopup.qml")
                             if(cmp.status === Component.Ready) {
@@ -89,16 +106,20 @@ Popup {
                                 cmp.open()
                             }
                         }
+
                         Row {
                             width: parent.width
                             height: parent.height
                             anchors.horizontalCenter: parent.horizontalCenter
                             spacing: 5
+
+                            /** 加号图标 */
                             Rectangle {
                                 id: img
                                 width: parent.height - 10
                                 height: width
                                 color: "#6f6f6f"
+
                                 Rectangle {
                                     width: 2
                                     height: parent.height *.6
@@ -110,9 +131,10 @@ Popup {
                                     height: 2
                                     x: (parent.width - width) / 2
                                     y: (parent.height - height) / 2
-
                                 }
                             }
+
+                            /** 新建歌单文字 */
                             Column {
                                 width: parent.width - img.width
                                 anchors.verticalCenter: img.verticalCenter
@@ -123,14 +145,12 @@ Popup {
                                 }
                             }
                         }
-
                     }
                 }
-
             }
 
-
-            Rectangle { // 退出按钮
+            /** 右上角关闭按钮（X 形状） */
+            Rectangle {
                 property bool isHoverd: false
                 width: 35
                 height: width
@@ -140,6 +160,7 @@ Popup {
                 anchors.topMargin: 5
                 color: if(isHoverd) return "#1F"+ ThemeManager.theme.iconColor
                        else return "#00000000"
+
                 Rectangle {
                     width: parent.width / 2
                     height: 3
@@ -161,7 +182,6 @@ Popup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-
                         control.close()
                         control.destroy()
                     }
@@ -173,21 +193,27 @@ Popup {
                     }
                 }
             }
-
-
         }
+
+        /** 歌单列表 */
         ListView {
             width: parent.width
             height: parent.height - header.height
             clip: true
+
+            /** 歌单数据模型 */
             model: MyPlayListManager.data
+
             delegate: listviewDelegate
+
+            /** 自定义垂直滚动条 */
             QCScrollBar.vertical: QCScrollBar {
                 handleNormalColor: "#1F" + ThemeManager.theme.iconColor
             }
         }
     }
 
+    /** 歌单列表项组件 */
     Component {
         id: listviewDelegate
         Rectangle {
@@ -200,22 +226,29 @@ Popup {
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
+
+                /** 点击将音乐添加到该歌单 */
                 onClicked: {
                     MyPlayListManager.addMusic(index,control.musicInfo)
                     control.close()
                     control.destroy()
                 }
+
                 onEntered: {
                     parent.isHoverd = true
                 }
                 onExited: {
                     parent.isHoverd = false
                 }
+
+                /** 歌单项内容布局 */
                 Row {
                     width: parent.width - 20
                     height: parent.height
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 5
+
+                    /** 歌单封面 */
                     RoundImage {
                         id: img
                         width: parent.height - 10
@@ -226,6 +259,8 @@ Popup {
                                 MyPlayListManager.data[index].coverImg+ "?thumbnail=" + 80 + "y" + 80 :
                                 MyPlayListManager.data[index].userCoverImg
                     }
+
+                    /** 歌单名称 */
                     Column {
                         width: parent.width - img.width
                         anchors.verticalCenter: img.verticalCenter
@@ -236,9 +271,7 @@ Popup {
                         }
                     }
                 }
-
             }
         }
-
     }
 }

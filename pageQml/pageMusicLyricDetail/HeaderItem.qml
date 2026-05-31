@@ -6,7 +6,8 @@ import qc.window
 import "../../qcComponent"
 
 /*
-    歌词详情页 头部部分
+    歌词详情页 顶部标题栏组件
+    支持窗口拖拽、最小化/最大化/关闭按钮、返回按钮
 */
 
 MouseArea {
@@ -14,18 +15,24 @@ MouseArea {
     property var click_pos: Qt.point(0,0)
     width: parent.width
     height: 60
+
+    // 鼠标拖动时移动窗口（基于系统拖拽或手动计算偏移）
     onPositionChanged: function (mouse) {
         if(!pressed || window.mouse_pos !== FramelessWindow.NORMAL) return
 
-        if(!window.startSystemMove()) { // 启用系统自带的拖拽功能
+        if(!window.startSystemMove()) {
             var offset = Qt.point(mouseX - click_pos.x,mouseY - click_pos.y)
             window.x += offset.x
             window.y += offset.y
         }
     }
+
+    // 记录鼠标按下位置
     onPressedChanged: function (mouse) {
         click_pos = Qt.point(mouseX,mouseY)
     }
+
+    // 双击切换全屏/正常
     onDoubleClicked: {
         if(window.visibility === Window.Maximized) {
             window.showNormal()
@@ -33,9 +40,12 @@ MouseArea {
             window.showMaximized()
         }
     }
+
+    // 单击获取焦点
     onClicked: {
         forceActiveFocus()
     }
+
     Item {
         width: parent.width - 20
         height: parent.height
@@ -43,6 +53,8 @@ MouseArea {
         Row {
             height: 35
             anchors.verticalCenter: parent.verticalCenter
+
+            // 返回按钮（回到主界面）
             QCToolTipButton {
                 width: 35
                 height: width
@@ -55,10 +67,14 @@ MouseArea {
                     forceActiveFocus()
                 }
             }
-            Row { // 全屏最小退出按钮
+
+            // 窗口控制按钮组：最小化、最大化、关闭
+            Row {
                 width: 35 *3 + 5*3
                 height: 35
                 spacing: 5
+
+                // 最小化按钮
                 Rectangle {
                     id: minWindowBtn
                     property bool isHoverd: false
@@ -73,7 +89,6 @@ MouseArea {
                         anchors.centerIn: parent
                         color: "WHITE"
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
@@ -90,6 +105,8 @@ MouseArea {
                         }
                     }
                 }
+
+                // 最大化/还原按钮
                 Rectangle {
                     id: minMaxWindowBtn
                     property bool isHoverd: false
@@ -107,13 +124,11 @@ MouseArea {
                         border.width: 2
                         border.color: "WHITE"
                     }
-
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: function (mouse) {
-
                             forceActiveFocus()
                             if(window.visibility === Window.Maximized) {
                                 window.showNormal()
@@ -131,6 +146,8 @@ MouseArea {
                         }
                     }
                 }
+
+                // 关闭按钮
                 Rectangle {
                     id: quitWindowBtn
                     property bool isHoverd: false
@@ -139,6 +156,7 @@ MouseArea {
                     radius: 100
                     color: if(isHoverd) return "#7FFFFFFF"
                            else return "#00000000"
+                    // X号上部分
                     Rectangle {
                         width: parent.width-15
                         height: 2
@@ -148,6 +166,7 @@ MouseArea {
                         rotation: 45
                         color: "WHITE"
                     }
+                    // X号下部分
                     Rectangle {
                         width: parent.width-15
                         radius: width/2
@@ -174,9 +193,6 @@ MouseArea {
                     }
                 }
             }
-
         }
-
     }
 }
-

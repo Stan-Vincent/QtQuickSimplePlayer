@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 14)
 
 find_package(Qt6 6.2 COMPONENTS Quick REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Multimedia)
+find_package(Qt6 REQUIRED COMPONENTS Multimedia Svg)
 
 set(CMAKE_AUTORCC ON)
 qt_add_executable(appmusicPlayerDemo
@@ -189,6 +189,8 @@ target_link_libraries(appmusicPlayerDemo
     PRIVATE Qt6::Quick)
 target_link_libraries(appmusicPlayerDemo
     PRIVATE Qt6::Multimedia)
+target_link_libraries(appmusicPlayerDemo
+    PRIVATE Qt6::Svg)
 
 include(GNUInstallDirs)
 install(TARGETS appmusicPlayerDemo

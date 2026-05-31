@@ -1,12 +1,14 @@
-// HeaderDelegate.qml
+// HeaderItem.qml
 import QtQuick
 import QtQuick.Controls
 import "../../qcComponent"
 import "./pageArtistsDetail.js" as PageArtistJS
 
 /*
-    歌手详情页 头部部分
+    歌手详情页 顶部组件
+    显示艺术家头像、名称、简介、模式切换栏（热门/专辑等）
 */
+
 Item {
     id: listViewHeader
     width: artistsPage.width - 60
@@ -19,22 +21,29 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 40
         spacing: 20
+
+        // 艺术家信息区域
         Row {
             width: parent.width
             height: 200
             spacing: 20
+
+            // 艺术家头像
             RoundImage {
                 id: playListDetailCoverImg
                 width: parent.height
                 height: width
-                source: artistInfo ? artistInfo.picUrl + "?thumbnail=" + 240 + "y" + 240
-                                          : ""
+                source: artistInfo ? artistInfo.picUrl + "?thumbnail=" + 240 + "y" + 240 : ""
                 sourceSize: Qt.size(240,240)
             }
+
+            // 文本信息
             Column {
                 width: parent.width - playListDetailCoverImg.width - parent.spacing
                 anchors.verticalCenter: playListDetailCoverImg.verticalCenter
                 spacing: 15
+
+                // 类型标签
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -44,6 +53,8 @@ Item {
                     color: "#FF" + thisTheme.iconColor
                     text: "艺术家"
                 }
+
+                // 艺术家名称
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -51,9 +62,10 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: artistInfo ? artistInfo.name
-                                            : ""
+                    text: artistInfo ? artistInfo.name : ""
                 }
+
+                // 艺术家简介
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -61,13 +73,12 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: artistInfo ? artistInfo.briefDesc
-                                            : ""
+                    text: artistInfo ? artistInfo.briefDesc : ""
                 }
             }
-
         }
 
+        // 模式切换栏（热门单曲/专辑等）
         Rectangle {
             id: headerSelect
             radius: width/2
@@ -92,13 +103,12 @@ Item {
                         headerSelect.width = w
                         headerSelect.height = h
                     }
-
                 }
             }
         }
-
     }
 
+    // 模式切换按钮委托
     Component {
         id: headerSelectDelegate
         Rectangle {
@@ -140,6 +150,4 @@ Item {
             }
         }
     }
-
 }
-

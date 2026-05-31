@@ -6,12 +6,13 @@ import "./pageMusicAlbumDetail.js" as PageMusicAlbumJS
 import  "../../singletonComponent"
 
 /*
-    专辑 单曲委托项
+    专辑详情 单首歌曲委托项
+    显示歌曲序号、收藏按钮、下载按钮、歌名、艺术家列表、时长
 */
 
 Rectangle {
     property bool isHoverd: false
-    property int localCurrent: -1
+    property int localCurrent: -1  // 本地下载索引
     width: musicAlbumPage.width - 80
     height: 80
     radius: 12
@@ -27,12 +28,15 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
+
+        // 双击播放
         onDoubleClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
                 PageMusicAlbumJS.addPlayOneMusic(index,localCurrent)
             }
         }
 
+        // 单击选中，右键菜单
         onClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
                 musicAlbumPageListView.currentIndex = index
@@ -47,12 +51,14 @@ Rectangle {
         onExited: {
             parent.isHoverd = false
         }
+
         Row {
             width: parent.width - 20
             height: parent.height - 20
             anchors.centerIn: parent
             spacing: 10
 
+            // 序号 + 收藏 + 下载
             Row {
                 width: parent.width *.15 - 40
                 height: 30
@@ -115,16 +121,15 @@ Rectangle {
                             p_musicDownload.addTask(url,ar + " - "+contentData[index].name,contentData[index].id)
                             p_musicDownload.startDownload(contentData[index].id,contentData[index])
                         }
-
                         p_musicRes.getMusicUrl({id:contentData[index].id,callBack:musicUrlcallBack})
                     }
                     Component.onCompleted: {
                        localCurrent = p_musicDownload.loaclIndexOf(contentData[index].id)
                     }
                 }
-
             }
 
+            // 歌名
             Text {
                 width: parent.width * .4
                 horizontalAlignment: Text.AlignLeft
@@ -135,11 +140,12 @@ Rectangle {
                 text: contentData[index].name
                 color: "#"+ thisTheme.fontColor
             }
+
+            // 艺术家列表（可点击跳转）
             Row {
                 id: artistsList
                 property int thisIndex: index
                 width: parent.width *.35
-
                 clip: true
                 spacing: 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -180,7 +186,6 @@ Rectangle {
                                 func()
                                 rightContent.push({callBack:func,name:"artist: "+ getArtistInfo.name ,data: {}})
                             }
-
                             onEntered: {
                                 parent.isHoverd = true
                             }
@@ -190,7 +195,6 @@ Rectangle {
                         }
 
                         function surplusWidth() {
-
                             let ch = null
                             let allWidth = 0
                             for(let i = 0; i <= artistsText.currentIndex;i++) {
@@ -201,25 +205,22 @@ Rectangle {
                                 elide = Text.ElideNone
                                 width = contentWidth
                             } else {
-
                                 if(width - Math.abs(surplusW) < width) {
                                     elide = Text.ElideRight
                                     width = width - Math.abs(surplusW)
                                 } else {
                                     width = 0
                                 }
-
                             }
                         }
                     }
                     Component.onCompleted: {
                         artistsList.height = itemAt(0).height
                     }
-
                 }
-
             }
 
+            // 时长
             Text {
                 width: parent.width *.1
                 horizontalAlignment: Text.AlignLeft
@@ -231,10 +232,5 @@ Rectangle {
                 color: "#"+ thisTheme.fontColor
             }
         }
-
     }
-
-
 }
-
-

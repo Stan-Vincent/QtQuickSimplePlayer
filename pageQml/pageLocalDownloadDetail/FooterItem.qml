@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageLocalDownloadDetail.js" as PageLocalDownloadJS
 
 /*
-    本地与下载 尾部部分
+    本地与下载 底部占位组件
+    用于给ListView底部留出空白空间
 */
 
 Item {

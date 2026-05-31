@@ -6,17 +6,17 @@ import "../../qcComponent"
 import "../../"
 
 /*
-    歌词详情页 尾部部分
+    歌词详情页 底部播放控制栏组件
+    包含播放模式切换、上一首、播放/暂停、下一首、桌面歌词、音量控制、播放列表、进度条等
 */
-
 
 Item {
     id: footer
     property real iconSize: 50
     width: parent.width
     height: 90
-//        color: "#AFFFFFFF"
     anchors.top: content.bottom
+
     Item {
         width: parent.width - 20
         height: parent.height - 15
@@ -26,8 +26,10 @@ Item {
             height: 35
             anchors.verticalCenter: parent.verticalCenter
             spacing: 5
-
+            // 左侧预留空位
         }
+
+        // 中央播放控制
         Item {
             width: 400
             height: 50
@@ -36,6 +38,8 @@ Item {
                 height: 35
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 10
+
+                // 播放模式切换按钮
                 QCToolTipButton {
                     id: musicPlayModeIcon
                     width: 35
@@ -50,16 +54,20 @@ Item {
                         mouse.accepted = false
                         p_music_Player.setPlayerModel()
                     }
+                    // 初始化显示当前播放模式图标
                     Component.onCompleted: {
                         selectPlayMode(p_music_Player.playMode)
                     }
 
+                    // 监听播放模式变化
                     Connections {
                         target: p_music_Player
                         function onPlayModeChanged () {
                             musicPlayModeIcon.selectPlayMode(p_music_Player.playMode)
                         }
                     }
+
+                    // 根据播放模式切换图标：单曲循环/列表循环/随机播放/顺序播放
                     function selectPlayMode(mode) {
                         switch(mode) {
                             case QCMusicPlayer.PlayerMode.ONELOOPPLAY:
@@ -76,8 +84,9 @@ Item {
                             break
                         }
                     }
-
                 }
+
+                // 上一首按钮
                 QCToolTipButton {
                     width: 35
                     height: width
@@ -91,6 +100,8 @@ Item {
                         p_music_Player.preMusicPlay()
                     }
                 }
+
+                // 播放/暂停按钮
                 QCToolTipButton {
                     width: 35
                     height: width
@@ -116,7 +127,6 @@ Item {
                     onExited: {
                         scale = 1
                     }
-
                     Behavior on scale {
                         ScaleAnimator {
                             duration: 200
@@ -124,6 +134,8 @@ Item {
                         }
                     }
                 }
+
+                // 下一首按钮
                 QCToolTipButton {
                     width: 35
                     height: width
@@ -139,9 +151,10 @@ Item {
                         p_music_Player.nextMusicPlay()
                     }
                 }
+
+                // 桌面歌词按钮
                 QCToolTipButton {
                     id: desktopLyricBtn
-
                     width: 35
                     height: width
                     propagateComposedEvents: true
@@ -154,12 +167,12 @@ Item {
                     rotation: 0
                     onClicked: function (mouse) {
                         mouse.accepted = false
+                        // 如果桌面歌词窗口不存在则创建
                         if(window.desktopLyric === null) {
                             let cmp = Qt.createComponent("../../qcComponent/QCDesktopLyric.qml")
                             if(cmp.status === Component.Ready) {
                                 window.desktopLyric = cmp.createObject()
                                 window.desktopLyric.parentWindow = window
-
                                 window.desktopLyric.lyricData = p_music_Player.thisMusicLyric
                                 window.desktopLyric.mediaPlayer = p_music_Player
                                 window.desktopLyric.show()
@@ -173,6 +186,8 @@ Item {
                         }
                     }
                 }
+
+                // 初始化计算按钮行宽度
                 Component.onCompleted: {
                     var w = 0
                     for(var i = 0; i < children.length;i++) {
@@ -184,15 +199,20 @@ Item {
                 }
             }
 
+            // 进度条区域
             Item {
                 width: 400
                 height: children[0].contentHeight
                 anchors.bottom: parent.bottom
+
+                // 当前时间
                 Text {
                     font.pointSize: 8
                     text: p_musicRes.setAllTime(bottomBarSlider.value)
                     color: "#CFFFFFFF"
                 }
+
+                // 进度条滑块
                 Slider {
                     id: bottomBarSlider
                     property bool isMovePressed: false
@@ -203,16 +223,20 @@ Item {
                     from: 0
                     to: p_music_Player.duration
                     value: p_music_Player.position
+
+                    // 进度条背景
                     background: Rectangle {
                         transformOrigin: Item.Center
                         radius: width/2
                         color: bottomBarSlider.isHoverd ? "#7FFFFFFF" : "#4F000000"
+                        // 已播放进度
                         Rectangle {
                             width: bottomBarSlider.visualPosition * parent.width
                             height: parent.height
                             radius: width/2
                             color: "#FF000000"
                         }
+                        // 悬停效果
                         MouseArea {
                             anchors.fill: parent
                             hoverEnabled: true
@@ -226,6 +250,8 @@ Item {
                             }
                         }
                     }
+
+                    // 滑块手柄
                     handle: Rectangle {
                         z: 2
                         id: handle
@@ -240,17 +266,18 @@ Item {
                         radius: 100
                     }
 
+                    // 拖动进度条时标记移动状态
                     onMoved: {
                         isMovePressed = true
                     }
                     onPressedChanged: {
-
                         if(isMovePressed && pressed === false) {
                             p_music_Player.position = value
                             isMovePressed = pressed
                         }
                     }
 
+                    // 连接播放器位置更新
                     Connections {
                         target: p_music_Player
                         enabled: !bottomBarSlider.pressed
@@ -260,6 +287,7 @@ Item {
                     }
                 }
 
+                // 总时长
                 Text {
                     anchors.right: parent.right
                     font.weight: 1
@@ -267,19 +295,19 @@ Item {
                     text: p_musicRes.setAllTime(p_music_Player.duration)
                     color: "#CFFFFFFF"
                 }
-
             }
-
         }
 
+        // 右侧控制区：音量 + 播放列表
         Row {
             width: parent.width*.3
             height: 35
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 5
-            QCVolumeBtn {
 
+            // 音量控制按钮
+            QCVolumeBtn {
                 propagateComposedEvents: true
                 cursorShape: Qt.PointingHandCursor
                 textColor: "#FFFFFF"
@@ -288,12 +316,12 @@ Item {
                 sliderColor: "#CF000000"
                 handleBorderColor: "#FFFFFF"
                 handleColor: "#AF000000"
-
                 btnColor: "#00000000"
                 btnHovredColor: "#4F000000"
                 btnIconColor: "#FFFFFF"
             }
 
+            // 当前播放列表按钮
             QCToolTipButton {
                 width: 35
                 height: width
@@ -305,7 +333,6 @@ Item {
                 onClicked: function (mouse) {
                     mouse.accepted = false
                     if(p_qcThisPlayListLable.visible) {
-
                         p_qcThisPlayListLable.close()
                     } else {
                         p_qcThisPlayListLable.startX = footer.width
@@ -314,6 +341,8 @@ Item {
                     }
                 }
             }
+
+            // 初始化计算右侧按钮行宽度
             Component.onCompleted: {
                 var w = 0
                 for(var i = 0; i < children.length;i++) {
@@ -324,7 +353,5 @@ Item {
                 width = w + children.length * spacing - spacing
             }
         }
-
     }
 }
-

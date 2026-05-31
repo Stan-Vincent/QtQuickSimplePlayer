@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageMusicAlbumDetail.js" as PageMusicAlbumJS
 
 /*
-    专辑歌单 尾部部分
+    专辑详情 底部占位组件
+    用于给ListView底部留出空白空间
 */
 
 Item {

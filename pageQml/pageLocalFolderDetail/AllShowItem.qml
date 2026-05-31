@@ -5,19 +5,25 @@ import "../../theme"
 import "./pageLocalFolderDetail.js" as PageLocalFolderJS
 import "../../singletonComponent"
 
+/*
+    本地文件夹 全部显示模式
+    以列表形式展示所有本地音乐，支持双击播放和右键菜单
+*/
+
 Item {
     width: parent.width
     height: parent.height
 
+    // 监听数据变化，自动刷新
     Connections {
         target: localFolderPage
         function onDataValueChanged() {
             PageLocalFolderJS.selectMode(0)
-
         }
     }
 
-    Rectangle { // 单曲背景
+    // 音乐列表背景
+    Rectangle {
        y: -10
        width: localMusicListVeiw.width
        height: localMusicListVeiw.count <= 0 ? 0: localMusicListVeiw.height + 20
@@ -25,6 +31,7 @@ Item {
        color: "#"+thisTheme.backgroundColor_2
     }
 
+    // 音乐列表视图
     ListView {
         id: localMusicListVeiw
         width: parent.width
@@ -35,6 +42,7 @@ Item {
             handleHeight: 8
             handleNormalColor: "#1F" + thisTheme.iconColor
         }
+
         delegate: Rectangle {
             property bool isHoverd: false
             property int localCurrent: -1
@@ -53,12 +61,15 @@ Item {
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 hoverEnabled: true
+
+                // 双击播放
                 onDoubleClicked: function (mouse) {
                     if( mouse.button === Qt.LeftButton ) {
                         PageLocalFolderJS.addPlayOneMusic(index , localCurrent)
                     }
                 }
 
+                // 单击选中，右键菜单
                 onClicked: function (mouse){
                     if( mouse.button === Qt.LeftButton ) {
                         localMusicListVeiw.currentIndex = index
@@ -66,7 +77,6 @@ Item {
                     if( mouse.button === Qt.RightButton ) {
                         PageLocalFolderJS.openRightMenu(parent,mouseX,mouseY,index)
                     }
-
                 }
                 onEntered: {
                     parent.isHoverd = true
@@ -74,6 +84,7 @@ Item {
                 onExited: {
                     parent.isHoverd = false
                 }
+
                 Row {
                     width: parent.width - 20
                     height: parent.height - 20
@@ -131,11 +142,11 @@ Item {
                         text: contentData[index].name
                         color: "#"+ thisTheme.fontColor
                     }
+
                     Row {
                         id: artistsList
                         property int thisIndex: index
                         width: parent.width *.25 - 40
-
                         clip: true
                         spacing: 0
                         anchors.verticalCenter: parent.verticalCenter
@@ -177,7 +188,6 @@ Item {
                                         func()
                                         rightContent.push({callBack:func,name:"artist: "+ getArtistInfo.name ,data: {}})
                                     }
-
                                     onEntered: {
                                         parent.isHoverd = true
                                     }
@@ -187,7 +197,6 @@ Item {
                                 }
 
                                 function surplusWidth() {
-
                                     let ch = null
                                     let allWidth = 0
                                     for(let i = 0; i <= artistsText.currentIndex;i++) {
@@ -198,23 +207,19 @@ Item {
                                         elide = Text.ElideNone
                                         width = contentWidth
                                     } else {
-
                                         if(width - Math.abs(surplusW) < width) {
                                             elide = Text.ElideRight
                                             width = width - Math.abs(surplusW)
                                         } else {
                                             width = 0
                                         }
-
                                     }
                                 }
                             }
                             Component.onCompleted: {
                                 artistsList.height = itemAt(0).height
                             }
-
                         }
-
                     }
 
                     MouseArea {
@@ -229,7 +234,6 @@ Item {
                             let rc = rightContent
                             let getAlbumInfo = contentData[artistsList.thisIndex].album
                             if(getAlbumInfo.id === "") return
-s
                             var func = () => {
                                 lb.thisBtnText = ""
                                 rc.thisQml = "pageQml/PageMusicAlbumDetail.qml"
@@ -237,9 +241,7 @@ s
                             }
                             func()
                             rightContent.push({callBack:func,name:"album: "+ getAlbumInfo.name ,data: {}})
-
                         }
-
                         onEntered: {
                             isHoverd = true
                         }
@@ -259,7 +261,6 @@ s
                         }
                     }
 
-
                     Text {
                         width: parent.width *.1
                         horizontalAlignment: Text.AlignLeft
@@ -271,14 +272,11 @@ s
                         color: "#"+ thisTheme.fontColor
                     }
                 }
-
             }
-
-
         }
+
         Component.onCompleted: {
             currentIndex = -1
         }
     }
-
 }

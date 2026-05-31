@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageLocalDownloadDetail.js" as PageLocalDownloadJS
 
 /*
-    本地与下载 头部部分
+    本地与下载 顶部组件
+    包含分类筛选栏和功能按钮（全部播放、添加本地音乐）
 */
 
 Item {
@@ -19,6 +20,8 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 30
         spacing: 20
+
+        // 分类选择栏
         Rectangle {
             id: headerSelect
             radius: width/2
@@ -31,6 +34,7 @@ Item {
                         }
                     }
                     delegate: headerSelectDelegate
+                    // 根据子项计算容器尺寸
                     onCountChanged: {
                         var w = 0
                         var h = 0
@@ -43,15 +47,17 @@ Item {
                         headerSelect.width = w
                         headerSelect.height = h
                     }
-
                 }
             }
         }
 
+        // 功能按钮行：全部播放 + 添加本地音乐
         Row {
             width: parent.width
             height: 55
             spacing: 15
+
+            // 全部播放按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -60,13 +66,13 @@ Item {
                 hovredColor: "#" + thisTheme.iconColor
                 iconColor: "#"+ thisTheme.iconColor_2
                 transformOrigin: Item.Center
+                // 悬停放大效果
                 onEntered: {
                     scale = 1.2
                 }
                 onExited: {
                     scale = 1
                 }
-
                 Behavior on scale {
                     ScaleAnimator {
                         duration: 200
@@ -78,6 +84,7 @@ Item {
                 }
             }
 
+            // 添加本地音乐按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -86,13 +93,12 @@ Item {
                 iconColor: "#" +thisTheme.iconColor
                 onClicked: {
                     PageLocalDownloadJS.addLocalMusic()
-
-
                 }
             }
         }
     }
 
+    // 分类按钮委托组件
     Component {
         id: headerSelectDelegate
         Rectangle {
@@ -100,10 +106,12 @@ Item {
             width: children[0].contentWidth + 35
             height: children[0].contentHeight + 25
             radius: width/2
+            // 选中/悬停/默认 三种状态背景色
             color: if(headerCurrent === index) return "#2F" + thisTheme.iconColor
             else if(isHoverd) return "#1F" + thisTheme.iconColor
             else return "#00000000"
 
+            // 背景色过渡动画
             Behavior on color {
                 ColorAnimation {
                     duration: 200
@@ -111,6 +119,7 @@ Item {
                 }
             }
 
+            // 分类文本
             Text {
                 font.pointSize: musicLocalDownloadPage.fontSize
                 font.bold: musicLocalDownloadPage.headerCurrent  === index
@@ -133,7 +142,5 @@ Item {
                 }
             }
         }
-
     }
 }
-

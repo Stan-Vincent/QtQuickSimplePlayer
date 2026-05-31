@@ -1,0 +1,16 @@
+# 构建目录
+build/
+.qtcreator/
+
+# 运行时生成的数据
+system/
+userInfo/
+Download/
+
+# IDE
+*.pro.user
+.vscode/
+.idea/
+
+# Qt Creator
+CMakeLists.txt.user*

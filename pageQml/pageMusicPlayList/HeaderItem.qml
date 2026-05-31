@@ -6,22 +6,23 @@ import "./pageMusicPlayList.js" as PagePlayListJS
 import  "../../singletonComponent"
 
 /*
-    歌单 头部部分
+    歌单列表页面 顶部组件
+    包含歌单标题、分类筛选器（可展开/折叠的网格分类）
 */
 
 Column {
     id: header
-
     width: parent.width - (musicPlayListPageListView.leftMargin + musicPlayListPageListView.rightMargin)
     height: PagePlayListJS.getAllHeight(children,spacing)
     anchors.horizontalCenter: parent.horizontalCenter
     spacing: 15
+
+    // 初始化时加载歌单分类数据
     Component.onCompleted: {
         PagePlayListJS.setPlayListCat({})
     }
 
-
-
+    // 标题区域：显示"歌单"及总数统计
     Item {
         id: playListInfoTitle
         width: parent.width
@@ -37,7 +38,6 @@ Column {
                 Text {
                     width: contentWidth
                     height: contentHeight
-
                     font.pointSize: 18
                     text: "歌单"
                     color: "#FF" + thisTheme.fontColor
@@ -45,30 +45,30 @@ Column {
                 Text {
                     width: contentWidth
                     height: contentHeight
-
                     font.pointSize: 10
                     text: boutiquePlayListAllCount + " 精品歌单," + playListAllCount + " 歌单"
                     color: "#AF" + thisTheme.fontColor
                 }
             }
-
-
         }
     }
 
-    Column { // 歌单类型分类
+    // 歌单分类选择区域
+    Column {
         id: playListCatClassify
-        property string activeName: "ACG"
-        property real contentItemWidth: 90
-        property real contentItemHeight: 35
-        property bool isDropDown: true
+        property string activeName: "ACG"  // 当前激活的分类名
+        property real contentItemWidth: 90   // 分类项宽度
+        property real contentItemHeight: 35  // 分类项高度
+        property bool isDropDown: true       // 是否折叠
         width: parent.width
         height: PagePlayListJS.getAllHeight(children,spacing)
         spacing: 10
+
+        // 分类标题行：显示"歌单分类"和快捷标签
         Item {
            width: parent.width
            height: 35
-           Row { // 歌单分类标题
+           Row {
                id: playListCatClassifyTitle
                width: children[0].width + 30
                height: children[0].height
@@ -82,6 +82,7 @@ Column {
                    text: "歌单分类"
                    color: "#7F" + thisTheme.fontColor
                }
+               // 折叠/展开按钮
                QCToolTipButton {
                    width: 30
                    height: width
@@ -103,6 +104,7 @@ Column {
                }
            }
 
+           // 快捷分类标签（如ACG、华语等）
            Item {
                id: headerSelectBar
                width: parent.width - playListCatClassifyTitle.width
@@ -132,7 +134,6 @@ Column {
                                hoverEnabled: true
                                onClicked: {
                                    musicPlayListPage.activeCatName = headerData[index].name
-
                                }
                                onEntered: {
                                    parent.isHoverd = true
@@ -144,9 +145,10 @@ Column {
                        }
                    }
                }
-
            }
        }
+
+        // 完整分类网格（可折叠/展开）
         ListView {
             interactive: false
             width: parent.width
@@ -162,6 +164,8 @@ Column {
                     width: parent.width
                     height: gridCat.height
                     spacing: 10
+
+                    // 分类名称标签
                     Item {
                         id: classifyName
                         width: playListCatClassify.contentItemWidth
@@ -180,11 +184,10 @@ Column {
                                 text: playListCategories[index].classifyName
                                 color: "#7F" + thisTheme.fontColor
                             }
-
                         }
-
                     }
 
+                    // 该分类下的具体标签网格
                     Grid {
                         id: gridCat
                         property var thisData: playListCategories ? playListCategories[gridCat.thisIndex].data : []
@@ -202,7 +205,6 @@ Column {
                                 width: playListCatClassify.contentItemWidth
                                 height: playListCatClassify.contentItemHeight
                                 Rectangle {
-
                                     width: children[0].width + 20
                                     height: children[0].height + 10
                                     anchors.verticalCenter: parent.verticalCenter
@@ -220,12 +222,12 @@ Column {
                                         color: if(activeCatName === gridCat.thisData[index].name)
                                         return "#FF" + thisTheme.iconColor
                                         else return "#" + thisTheme.fontColor
+                                        // 点击切换分类
                                         MouseArea {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             onClicked: {
                                                 musicPlayListPage.activeCatName = gridCat.thisData[index].name
-
                                             }
                                             onEntered: {
                                                 isHoverd = true
@@ -236,18 +238,13 @@ Column {
                                         }
                                     }
                                 }
-
                             }
-
                         }
                     }
-
                 }
-
-
-
             }
 
+            // 折叠/展开动画
             Behavior on height {
                 NumberAnimation {
                     property: "height"
@@ -263,122 +260,5 @@ Column {
                 }
             }
         }
-
     }
-
-
-
-//    Item {
-//        id: headerBackgournd
-//        width: parent.width
-//        height: 160
-//        // 封面背景
-//        RoundImage {
-//            id: headerBackgournd_1
-//            visible: false
-//            anchors.fill: parent
-//            radius: 12
-//            source: boutiquePlayListData.length > 0 ? boutiquePlayListData[0].coverImg : "qrc:/Images/HuoHuo.png"
-//            sourceSize: Qt.size(30,30)
-//        }
-//        FastBlur {
-//            anchors.fill: headerBackgournd_1
-//            source: headerBackgournd_1
-//            radius: 60
-//            transparentBorder: true
-//        }
-//        FastBlur {
-//            z: headerBackgournd_1.z+1
-//            anchors.fill: headerBackgournd_1
-//            source: headerBackgournd_1
-//            radius: 100
-//            layer.enabled: true
-//            layer.effect: ColorOverlay {
-
-//                anchors.fill: parent
-//                color: "#3F000000"
-//            }
-//        }
-
-//        // 歌单信息
-//        Item {
-//            z: headerBackgournd_1.z+1
-//            id: boutiquePlayListInfo
-//            property string nameText: ""
-//            property string descriptionText: ""
-//            width: parent.width - 30
-//            height: headerBackgournd.height - 30
-//            anchors.centerIn: parent
-//            RoundImage {
-//                id: boutiquePlayListCoverImg
-//                width: parent.height
-//                height: width
-//                source: headerBackgournd_1.source
-//                sourceSize: Qt.size(width,height)
-//            }
-//            Column {
-//                property var childrenHeight: []
-//                width: parent.width - boutiquePlayListCoverImg.width - anchors.leftMargin
-//                height: parent.height
-//                spacing: 15
-//                anchors.left: boutiquePlayListCoverImg.right
-//                anchors.leftMargin: 20
-//                anchors.verticalCenter: boutiquePlayListCoverImg.verticalCenter
-//                Text {
-//                    width: parent.width
-//                    height: contentHeight
-//                    font.pointSize: musicPlayListPage.fontSize
-//                    wrapMode: Text.Wrap
-//                    elide: Text.ElideRight
-//                    color: "WHITE"
-//                    text: boutiquePlayListData.length > 0 ? boutiquePlayListData[0].name : ""
-//                }
-//                Text {
-//                    width: parent.width
-//                    height: if(parent.height-parent.children[0].height - contentHeight > 0) return parent.height-parent.children[0].height
-//                    else return contentHeight
-//                    font.pointSize: musicPlayListPage.fontSize - 2
-//                    wrapMode: Text.Wrap
-//                    elide: Text.ElideRight
-//                    color: "WHITE"
-//                    text: boutiquePlayListData.length > 0 ? boutiquePlayListData[0].description : ""
-//                    onTextChanged: {
-////                            console.log(this.contentHeight)
-//                        parent.setHeight()
-//                    }
-
-//                }
-//                function setHeight() {
-//                    var h = 0
-//                    var remainingH = boutiquePlayListInfo.height
-//                    var childH = 0
-//                    var childMinH = 20
-//                    childrenHeight = []
-//                    for(var i = 0 ; i < children.length;i++) {
-//                        if(children[i] instanceof Text ) {
-//                            childH = children[i].contentHeight
-////                                console.log("childIndex: " + i + " contentHeight: " + children[i].contentHeight)
-//                        } else {
-//                            childH = children[i].height
-//                        }
-
-//                        if(remainingH - childH - (children.length-i)*childMinH > 0) {
-//                            childrenHeight.push(childH+ spacing)
-//                            h += childH + spacing
-//                            remainingH -= childH
-//                        } else if(children.length-1 === i) {
-//                            childrenHeight.push(remainingH- spacing)
-//                            h += remainingH + spacing
-//                            remainingH -= remainingH
-//                        }
-////                            console.log("achildH: " + children[i].height + " remainingH: " + remainingH)
-//                    }
-////                        console.log(JSON.stringify(childrenHeight))
-//                    childrenHeightChanged()
-//                }
-//            }
-//        }
-
-//    }
-
 }

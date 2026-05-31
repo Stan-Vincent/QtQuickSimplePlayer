@@ -6,12 +6,13 @@ import "./pageMusicFavoriteDetail.js" as PageMusicFavoriteJS
 import  "../../singletonComponent"
 
 /*
-    喜欢歌单 单曲委托项
+    我喜欢的音乐 单首歌曲委托项
+    显示歌曲序号、收藏按钮、下载按钮、歌名、艺术家、专辑、时长
 */
 
 Rectangle {
     property bool isHoverd: false
-    property int localCurrent: -1
+    property int localCurrent: -1  // 本地下载索引
     width: musicFavoritePage.width - 80
     height: 80
     radius: 12
@@ -27,19 +28,20 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
+
+        // 双击播放
         onDoubleClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
-
                 PageMusicFavoriteJS.addPlayOneMusic(index,localCurrent)
             }
         }
 
+        // 单击选中，右键菜单
         onClicked: function (mouse) {
             if( mouse.button === Qt.LeftButton ) {
                 musicFavoritePageListView.currentIndex = index
             }
             if( mouse.button === Qt.RightButton ) {
-
                 PageMusicFavoriteJS.openRightMenu(parent,mouseX,mouseY,index)
             }
         }
@@ -49,12 +51,14 @@ Rectangle {
         onExited: {
             parent.isHoverd = false
         }
+
         Row {
             width: parent.width - 20
             height: parent.height - 20
             anchors.centerIn: parent
             spacing: 10
 
+            // 序号 + 收藏 + 下载
             Row {
                 width: 70
                 height: 30
@@ -118,17 +122,15 @@ Rectangle {
                             p_musicDownload.addTask(url,ar + " - "+contentData[index].name,contentData[index].id)
                             p_musicDownload.startDownload(contentData[index].id,contentData[index])
                         }
-
                         p_musicRes.getMusicUrl({id:contentData[index].id,callBack:musicUrlcallBack})
                     }
                     Component.onCompleted: {
                        localCurrent = p_musicDownload.loaclIndexOf(contentData[index].id)
                     }
                 }
-
-
             }
 
+            // 歌名
             Text {
                 width: parent.width * .3
                 horizontalAlignment: Text.AlignLeft
@@ -139,11 +141,12 @@ Rectangle {
                 text: contentData[index].name
                 color: "#"+ thisTheme.fontColor
             }
+
+            // 艺术家
             Row {
                 id: artistsList
                 property int thisIndex: index
                 width: parent.width *.3 - 40
-
                 clip: true
                 spacing: 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -185,7 +188,6 @@ Rectangle {
                                 func()
                                 rightContent.push({callBack:func,name:"artist: "+getArtistInfo.name ,data: {}})
                             }
-
                             onEntered: {
                                 parent.isHoverd = true
                             }
@@ -195,7 +197,6 @@ Rectangle {
                         }
 
                         function surplusWidth() {
-
                             let ch = null
                             let allWidth = 0
                             for(let i = 0; i <= artistsText.currentIndex;i++) {
@@ -206,25 +207,22 @@ Rectangle {
                                 elide = Text.ElideNone
                                 width = contentWidth
                             } else {
-
                                 if(width - Math.abs(surplusW) < width) {
                                     elide = Text.ElideRight
                                     width = width - Math.abs(surplusW)
                                 } else {
                                     width = 0
                                 }
-
                             }
                         }
                     }
                     Component.onCompleted: {
                         artistsList.height = itemAt(0).height
                     }
-
                 }
-
             }
 
+            // 专辑名
             MouseArea {
                 property bool isHoverd: false
                 width: parent.width *.3 - 80
@@ -244,7 +242,6 @@ Rectangle {
                     func()
                     rightContent.push({callBack:func,name:"album: "+getAlbumInfo.name ,data: {}})
                 }
-
                 onEntered: {
                     isHoverd = true
                 }
@@ -264,6 +261,7 @@ Rectangle {
                 }
             }
 
+            // 时长
             Text {
                 width: parent.width *.1
                 horizontalAlignment: Text.AlignLeft
@@ -275,8 +273,5 @@ Rectangle {
                 color: "#"+ thisTheme.fontColor
             }
         }
-
     }
-
 }
-

@@ -6,20 +6,24 @@ import "./pageLocalFolderDetail.js" as PageLocalFolderJS
 import "../../singletonComponent"
 
 /*
-    歌单 显示方式：文件夹
+    本地文件夹 文件夹视图模式
+    左侧显示文件夹列表，右侧显示选中文件夹内的音乐列表
 */
+
 Item {
     width: parent.width
     height: parent.height
 
-    Rectangle { // 选择背景
+    // 文件夹选择区域背景
+    Rectangle {
        y: selectFolder.y - 5
        width: selectFolder.width
        height: selectFolder.count <= 0 ? 0 : selectFolder.height + 10
        radius: 12
        color: "#"+thisTheme.backgroundColor_2
     }
-    Rectangle { // 单曲背景
+    // 音乐列表区域背景
+    Rectangle {
        x: selectFolder.width + 20
        y: localMusicListVeiw.y - 10
        width: localMusicListVeiw.width
@@ -27,6 +31,7 @@ Item {
        radius: 12
        color: "#"+thisTheme.backgroundColor_2
     }
+
     Column {
         width: parent.width
         height: parent.height
@@ -35,6 +40,8 @@ Item {
             width: parent.width
             height: parent.height
             spacing: 20
+
+            // 左侧：文件夹列表
             ListView {
                 id: selectFolder
                 property int current: 0
@@ -50,8 +57,9 @@ Item {
                     handleHeight: 5
                     handleNormalColor: "#1F" + thisTheme.iconColor
                 }
-                delegate: Rectangle {
 
+                // 文件夹项委托
+                delegate: Rectangle {
                     width: children[0].width > selectFolder.width ? children[0].width: selectFolder.width
                     height: children[0].height
                     color: if(selectFolder.current === index) return "#2F" + thisTheme.iconColor
@@ -62,6 +70,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         anchors.centerIn: parent
+                        // 点击切换文件夹，显示该文件夹内的音乐
                         onClicked: {
                             selectFolder.current = index
                             localFolderPage.contentData = localFolderPage.foldersData[index].data
@@ -73,6 +82,7 @@ Item {
                             height: contentHeight
                             font.pointSize: 10
                             anchors.verticalCenter: parent.verticalCenter
+                            // 只显示文件夹名（去掉路径前缀）
                             text: parseUrl(localFolderPage.foldersData[index].url.slice(0))
                             color: "#" + thisTheme.fontColor
                             onContentWidthChanged: function (contentWidth) {
@@ -80,18 +90,17 @@ Item {
                                     selectFolder.contentWidth = contentWidth
                                 }
                             }
+                            // 解析文件夹名：取路径最后一段
                             function parseUrl(url) {
                                 url = url.slice(url.lastIndexOf("/")+1)
                                 return url
                             }
                         }
                     }
-
-
                 }
-
             }
 
+            // 右侧：选中文件夹内的音乐列表
             ListView {
                 id: localMusicListVeiw
                 width: parent.width - selectFolder.width - parent.spacing
@@ -102,6 +111,8 @@ Item {
                     handleHeight: 8
                     handleNormalColor: "#1F" + thisTheme.iconColor
                 }
+
+                // 单首歌曲委托
                 delegate: Rectangle {
                     property bool isHoverd: false
                     property int localCurrent: -1
@@ -120,12 +131,15 @@ Item {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         hoverEnabled: true
+
+                        // 双击播放
                         onDoubleClicked: function (mouse) {
                             if( mouse.button === Qt.LeftButton ) {
                                 PageLocalFolderJS.addPlayOneMusic(index , localCurrent)
                             }
                         }
 
+                        // 单击选中，右键菜单
                         onClicked: function (mouse){
                             if( mouse.button === Qt.LeftButton ) {
                                 localMusicListVeiw.currentIndex = index
@@ -133,7 +147,6 @@ Item {
                             if( mouse.button === Qt.RightButton ) {
                                 PageLocalFolderJS.openRightMenu(parent,mouseX,mouseY,index)
                             }
-
                         }
                         onEntered: {
                             parent.isHoverd = true
@@ -141,6 +154,8 @@ Item {
                         onExited: {
                             parent.isHoverd = false
                         }
+
+                        // 歌曲信息行
                         Row {
                             width: parent.width - 20
                             height: parent.height - 20
@@ -198,11 +213,11 @@ Item {
                                 text: contentData[index].name
                                 color: "#"+ thisTheme.fontColor
                             }
+
                             Row {
                                 id: artistsList
                                 property int thisIndex: index
                                 width: parent.width *.25 - 40
-
                                 clip: true
                                 spacing: 0
                                 anchors.verticalCenter: parent.verticalCenter
@@ -244,7 +259,6 @@ Item {
                                                 func()
                                                 rightContent.push({callBack:func,name:"artist: "+ getArtistInfo.name ,data: {}})
                                             }
-
                                             onEntered: {
                                                 parent.isHoverd = true
                                             }
@@ -254,7 +268,6 @@ Item {
                                         }
 
                                         function surplusWidth() {
-
                                             let ch = null
                                             let allWidth = 0
                                             for(let i = 0; i <= artistsText.currentIndex;i++) {
@@ -265,23 +278,19 @@ Item {
                                                 elide = Text.ElideNone
                                                 width = contentWidth
                                             } else {
-
                                                 if(width - Math.abs(surplusW) < width) {
                                                     elide = Text.ElideRight
                                                     width = width - Math.abs(surplusW)
                                                 } else {
                                                     width = 0
                                                 }
-
                                             }
                                         }
                                     }
                                     Component.onCompleted: {
                                         artistsList.height = itemAt(0).height
                                     }
-
                                 }
-
                             }
 
                             MouseArea {
@@ -296,7 +305,6 @@ Item {
                                     let rc = rightContent
                                     let getAlbumInfo = contentData[artistsList.thisIndex].album
                                     if(getAlbumInfo.id === "") return
-    s
                                     var func = () => {
                                         lb.thisBtnText = ""
                                         rc.thisQml = "pageQml/PageMusicAlbumDetail.qml"
@@ -304,9 +312,7 @@ Item {
                                     }
                                     func()
                                     rightContent.push({callBack:func,name:"album: "+ getAlbumInfo.name ,data: {}})
-
                                 }
-
                                 onEntered: {
                                     isHoverd = true
                                 }
@@ -326,7 +332,6 @@ Item {
                                 }
                             }
 
-
                             Text {
                                 width: parent.width *.1
                                 horizontalAlignment: Text.AlignLeft
@@ -338,20 +343,13 @@ Item {
                                 color: "#"+ thisTheme.fontColor
                             }
                         }
-
                     }
-
-
                 }
 
                 Component.onCompleted: {
                     currentIndex = -1
                 }
             }
-
         }
-
-
     }
-
 }

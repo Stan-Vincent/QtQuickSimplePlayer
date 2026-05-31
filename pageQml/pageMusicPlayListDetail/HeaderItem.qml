@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageMusicPlayListDetail.js" as PagePlayListDetailJS
 
 /*
-    歌单详情 头部部分
+    歌单详情 顶部组件
+    显示歌单封面、名称、描述、类型标签、全部播放按钮、列表表头（#/歌名/作者/专辑/时长）
 */
 
 Item {
@@ -19,22 +20,29 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 40
         spacing: 20
+
+        // 歌单信息区域：封面 + 文本
         Row {
             width: parent.width
             height: 200
             spacing: 20
+
+            // 歌单封面
             RoundImage {
                 id: playListDetailCoverImg
                 width: parent.height
                 height: width
-                source: musicPlayListInfo ? musicPlayListInfo.coverImg + "?thumbnail=" + 240 + "y" + 240
-                                          : ""
+                source: musicPlayListInfo ? musicPlayListInfo.coverImg + "?thumbnail=" + 240 + "y" + 240 : ""
                 sourceSize: Qt.size(240,240)
             }
+
+            // 文本信息
             Column {
                 width: parent.width - playListDetailCoverImg.width - parent.spacing
                 anchors.verticalCenter: playListDetailCoverImg.verticalCenter
                 spacing: 15
+
+                // 类型标签
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -42,9 +50,10 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#FF" + thisTheme.iconColor
-                    text: musicPlayListInfo ?  musicPlayListInfo.type
-                                            : "歌单"
+                    text: musicPlayListInfo ?  musicPlayListInfo.type : "歌单"
                 }
+
+                // 歌单名称
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -52,9 +61,10 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: musicPlayListInfo ? musicPlayListInfo.name
-                                            : ""
+                    text: musicPlayListInfo ? musicPlayListInfo.name : ""
                 }
+
+                // 歌单描述
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -62,17 +72,18 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: musicPlayListInfo ? musicPlayListInfo.description
-                                            : ""
+                    text: musicPlayListInfo ? musicPlayListInfo.description : ""
                 }
             }
-
         }
 
+        // 操作按钮行
         Row {
             width: parent.width
             height: 55
             spacing: 15
+
+            // 全部播放按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -87,7 +98,6 @@ Item {
                 onExited: {
                     scale = 1
                 }
-
                 Behavior on scale {
                     ScaleAnimator {
                         duration: 200
@@ -99,6 +109,7 @@ Item {
                 }
             }
 
+            // 添加到播放列表按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -111,6 +122,7 @@ Item {
             }
         }
 
+        // 列表表头
         Row {
             width: parent.width - 30
             height: children[0].contentHeight
@@ -166,9 +178,6 @@ Item {
                 text: "时长"
                 color: "#"+ thisTheme.fontColor
             }
-
         }
-
     }
 }
-

@@ -6,27 +6,29 @@ import "./pageMusicPlayList.js" as PagePlayListJS
 import  "../../singletonComponent"
 
 /*
-    歌单 热门歌单
+    歌单列表页面 热门歌单网格组件
+    以网格形式展示热门歌单，支持懒加载和自适应列数
 */
 
 Item {
     id: playListItem
-    property var loadItem: [] // 当前加载的组件下标
+    property var loadItem: [] // 当前在可视区域内的已加载组件索引
     property var contentData: musicPlayListPage.playListData
 
     property var contentItemImgSize: Qt.size(minContentItemWidth,minContentItemWidth)
-    property real contentItemWidth: 220 // 加载的组件宽度
-    property real contentItemHeight: contentItemWidth * 1.28 // 加载的组件高度
-    property real minContentItemWidth: 220  // 加载的组件最小宽度
-
+    property real contentItemWidth: 220      // 每个歌单项的宽度
+    property real contentItemHeight: contentItemWidth * 1.28   // 歌单项高度（宽高比）
+    property real minContentItemWidth: 220   // 最小宽度
     property real spacing: 20
     property real startY: y
-    property int columns: 4
-    property int rows: 4
+    property int columns: 4  // 列数
+    property int rows: 4     // 行数
     property alias model: contentRepeater.model
 
     width: parent.width
     height: children[0].height
+
+    // 数据变化时重新计算可见项
     onContentDataChanged: {
         delayLoaderItemTimer.start()
     }
@@ -36,6 +38,8 @@ Item {
     onWidthChanged: {
         delaySizeChangeTimer.start()
     }
+
+    // 监听分类切换事件
     Connections {
         target: musicPlayListPage
         function onActiveCatNameChanged() {
@@ -47,17 +51,21 @@ Item {
             PagePlayListJS.setPlayListData(getPlayListInfo)
         }
     }
+
+    // 监听滚动事件，触发懒加载
     Connections {
         target: musicPlayListPageListView
         function onContentYChanged() {
             delayLoaderItemTimer.start()
         }
     }
+
     Column {
         width: parent.width
         height: PagePlayListJS.getAllHeight(children,spacing)
         spacing: 20
 
+        // "热门歌单"标题
         Item {
             id: titleItem
             width: parent.width
@@ -71,20 +79,25 @@ Item {
                 color: "#7F" + thisTheme.fontColor
             }
         }
+
+        // 歌单网格容器
         Item {
             id: contentItem
             width: parent.width
             Repeater {
                 id: contentRepeater
                 width: parent.width
+
+                // 每个歌单项使用QCPlayListLable组件
                 delegate: QCPlayListLable {
                     property int thisRows: Math.floor(index / playListItem.columns)
                     property int thisColumns: Math.abs((playListItem.columns * thisRows) - index)
+                    // 计算网格位置
                     y: if(thisRows > 0) return thisRows * contentItemHeight + thisRows*playListItem.spacing
                     else return 0
                     x: if(thisColumns > 0) return thisColumns * contentItemWidth + (thisColumns)*playListItem.spacing
                     else return 0
-                    visible: false
+                    visible: false  // 默认隐藏，由懒加载控制
                     width: contentItemWidth
                     height: contentItemHeight
                     normalColor: "#" + thisTheme.backgroundColor_2
@@ -97,6 +110,8 @@ Item {
                     imgSource: contentData[index].coverImg + "?thumbnail=" + 240 + "y" + 240
                     imgSourceSize: contentItemImgSize
                     text: contentData[index].name
+
+                    // 点击歌单项跳转到歌单详情
                     onClicked: {
                         let lb = leftBar
                         let rc = rightContent
@@ -114,17 +129,16 @@ Item {
                         console.log("按钮点击")
                     }
                 }
+
+                // 数量变化时重新计算布局
                 onCountChanged: {
                     delaySizeChangeTimer.start()
                 }
             }
-
         }
-
     }
 
-
-
+    // 尺寸变化后更新布局的防抖定时器
     Timer {
         id: delaySizeChangeTimer
         interval: 100
@@ -134,6 +148,7 @@ Item {
         }
     }
 
+    // 滚动后更新可见项的防抖定时器
     Timer {
         id: delayLoaderItemTimer
         interval: 100
@@ -142,9 +157,9 @@ Item {
         }
     }
 
-
     /*
-        让组件自适应视图 , 调整合适的大小
+        自适应组件大小和列数
+        根据容器宽度自动调整每行显示的列数
     */
     function setContentItemSize() {
         var w = width
@@ -155,13 +170,13 @@ Item {
                 columns -= 1
             } else break
         }
-
         contentItemWidth = w/columns - ((columns-1) * spacing) / columns
         rows = Math.ceil(contentData.length / columns)
         contentItem.height = spacing * (rows) +contentItemHeight *(rows)
     }
+
     /*
-        加载组件(显示组件)或隐藏组件
+        懒加载函数：根据当前滚动位置，只显示可视区域内的歌单项
     */
     function setContentItemLoader(contentY , arr = []) {
         if(arr.length <= 0) return
@@ -172,6 +187,7 @@ Item {
         let stY = playListItem.startY
         loadItem = []
         let startRows = contentY / contentItemHeight
+        // 遍历所有歌单，找出在可视区域内的项
         for(i = 0; i < arr.length;i++) {
             rows = Math.floor(i / columns)
             var startY = (stY + rows * contentItemHeight + (rows-1)* spacing)
@@ -182,34 +198,29 @@ Item {
                 } else break
             }
         }
-        if(loadItem[loadItem.length - 1] >= contentRepeater.count ) { // 如果组件未加载那么加载
+        // 如果最后一项索引超过Repeater数量，扩展Repeater
+        if(loadItem[loadItem.length - 1] >= contentRepeater.count ) {
             contentRepeater.model = loadItem[loadItem.length - 1]+1
         }
         let scrollDirection = musicPlayListPageListView.scrollDirection
-        if(scrollDirection === 0) { // 设置显示方向
-            for(i = 0 ; i < loadItem.length;i ++) { // 显示视图内组件
+        // 根据滚动方向显示组件（正向/反向）
+        if(scrollDirection === 0) {
+            for(i = 0 ; i < loadItem.length;i ++) {
                 if(!contentRepeater.itemAt(loadItem[i])) continue
-
                 contentRepeater.itemAt(loadItem[i]).visible = true
             }
         } else {
-            for(i = loadItem.length - 1; i >= 0;i --) { // 显示视图内组件
+            for(i = loadItem.length - 1; i >= 0;i --) {
                 if(!contentRepeater.itemAt(loadItem[i])) continue
-
                 contentRepeater.itemAt(loadItem[i]).visible = true
             }
         }
-
+        // 隐藏移出可视区域外的组件
         for(i = 0; i < t.length;i++) {
-            if(loadItem.indexOf(t[i]) === -1) { // 隐藏视图内组件
+            if(loadItem.indexOf(t[i]) === -1) {
                 if(!contentRepeater.itemAt(loadItem[i])) continue
-
                 contentRepeater.itemAt(t[i]).visible = false
             }
         }
-
-//        console.log("loadItems: " + JSON.stringify(loadItem))
     }
 }
-
-

@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageLocalFolderDetail.js" as PageLocalFolderJS
 
 /*
-    歌单 头部部分
+    本地文件夹 底部占位组件
+    显示"当前已经到底咯！"提示文本
 */
 
 Item {

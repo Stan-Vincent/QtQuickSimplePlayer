@@ -5,7 +5,8 @@ import "../../theme"
 import "./pageMusicAlbumDetail.js" as PageMusicAlbumJS
 
 /*
-    专辑歌单 头部部分
+    专辑详情 顶部组件
+    显示专辑封面、名称、描述、全部播放按钮、列表表头（序号/歌名/作者/时长）
 */
 
 Item {
@@ -19,22 +20,29 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 40
         spacing: 20
+
+        // 专辑信息区域：封面图 + 文本信息
         Row {
             width: parent.width
             height: 200
             spacing: 20
+
+            // 专辑封面圆形图片
             RoundImage {
                 id: playListDetailCoverImg
                 width: parent.height
                 height: width
-                source: albumInfo ? albumInfo.picUrl + "?thumbnail=" + 240 + "y" + 240
-                                          : ""
+                source: albumInfo ? albumInfo.picUrl + "?thumbnail=" + 240 + "y" + 240 : ""
                 sourceSize: Qt.size(240,240)
             }
+
+            // 专辑文本信息
             Column {
                 width: parent.width - playListDetailCoverImg.width - parent.spacing
                 anchors.verticalCenter: playListDetailCoverImg.verticalCenter
                 spacing: 15
+
+                // 专辑类型标签
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -42,9 +50,10 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#FF" + thisTheme.iconColor
-                    text: albumInfo ?  albumInfo.type
-                                            : "歌单"
+                    text: albumInfo ?  albumInfo.type : "歌单"
                 }
+
+                // 专辑名称
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -52,9 +61,10 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: albumInfo ? albumInfo.name
-                                            : ""
+                    text: albumInfo ? albumInfo.name : ""
                 }
+
+                // 专辑描述
                 Text {
                     width: parent.width
                     height: contentHeight
@@ -62,17 +72,18 @@ Item {
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     color: "#"+ thisTheme.fontColor
-                    text: albumInfo ? albumInfo.description
-                                            : ""
+                    text: albumInfo ? albumInfo.description : ""
                 }
             }
-
         }
 
+        // 操作按钮行：全部播放 + 添加到播放列表
         Row {
             width: parent.width
             height: 55
             spacing: 15
+
+            // 全部播放按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -87,7 +98,6 @@ Item {
                 onExited: {
                     scale = 1
                 }
-
                 Behavior on scale {
                     ScaleAnimator {
                         duration: 200
@@ -99,6 +109,7 @@ Item {
                 }
             }
 
+            // 添加到播放列表按钮
             QCToolTipButton {
                 width: parent.height
                 height: width
@@ -111,6 +122,7 @@ Item {
             }
         }
 
+        // 列表表头：序号、歌名、作者、时长
         Row {
             width: parent.width - 30
             height: children[0].contentHeight
@@ -156,9 +168,6 @@ Item {
                 text: "时长"
                 color: "#"+ thisTheme.fontColor
             }
-
         }
-
     }
 }
-

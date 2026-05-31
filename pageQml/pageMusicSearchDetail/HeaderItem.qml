@@ -4,10 +4,11 @@ import "../../qcComponent"
 import "./pageMusicSearchDetail.js" as PageSearchJS
 
 /*
-    搜索页 头部部分
+    搜索页面 顶部组件
+    显示搜索标题、搜索类型切换栏、功能按钮、歌曲列表表头
 */
 
-Item { // 头部部分
+Item {
     id: header
     width: musicSearchPageFlickable.width- 80
     height: PageSearchJS.getAllHeight(children,0)
@@ -15,11 +16,13 @@ Item { // 头部部分
     anchors.topMargin: 20
     anchors.horizontalCenter: parent.horizontalCenter
 
-    Column { // 头部部分排版
+    Column {
         width: parent.width
         height: PageSearchJS.getAllHeight(children,spacing)
         spacing: 15
-        Text { // 搜索文本
+
+        // 搜索标题文本
+        Text {
             width: parent.width
             height: contentHeight
             font.pointSize: fontSize + 5
@@ -28,8 +31,8 @@ Item { // 头部部分
             color: "#"+ thisTheme.fontColor
         }
 
-        Rectangle { // 选择搜索类型栏
-
+        // 搜索类型选择栏（单曲/专辑/歌单/艺术家等）
+        Rectangle {
             radius: width/2
             color: "#0F" + thisTheme.iconColor
             Row {
@@ -37,6 +40,7 @@ Item { // 头部部分
                     model: ListModel {
                     }
                     delegate: headerDelegate
+                    // 根据子项计算容器宽高
                     onCountChanged: {
                         var w = 0
                         var h = 0
@@ -56,7 +60,8 @@ Item { // 头部部分
             }
         }
 
-        Row { // 功能按钮
+        // 功能按钮行（全部播放、添加到播放列表）
+        Row {
             width: parent.width
             height: 55
             spacing: 15
@@ -74,7 +79,6 @@ Item { // 头部部分
                 onExited: {
                     scale = 1
                 }
-
                 Behavior on scale {
                     ScaleAnimator {
                         duration: 200
@@ -84,7 +88,6 @@ Item { // 头部部分
                 propagateComposedEvents: true
                 onClicked: function (mouse) {
                     mouse.accepted = false
-
                 }
             }
 
@@ -101,9 +104,9 @@ Item { // 头部部分
             }
         }
 
-        Row { // 单曲提示文本
+        // 歌曲列表表头（仅当当前是"单曲"类型时显示）
+        Row {
             visible: headerData[headerCurrent].type === "1"
-
             width: parent.width - 30
             height: headerData[headerCurrent].type === "1" ? children[0].contentHeight : 0
             spacing: 10
@@ -158,9 +161,6 @@ Item { // 头部部分
                 text: "时长"
                 color: "#"+ thisTheme.fontColor
             }
-
         }
-
     }
 }
-

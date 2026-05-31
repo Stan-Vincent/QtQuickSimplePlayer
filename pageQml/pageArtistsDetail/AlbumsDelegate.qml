@@ -5,20 +5,23 @@ import "../../qcComponent"
 import "./pageArtistsDetail.js" as PageArtistJS
 
 /*
-    歌手详情页 专辑委托项
+    歌手详情页 专辑列表委托组件
+    以网格形式展示艺术家的专辑，支持懒加载和自适应列数
 */
 
 Item {
-    property var loadItem: [] // 当前加载的组件下标
-    property real contentItemWidth: 160 // 加载的组件宽度
-    property real contentItemHeight: contentItemWidth * 1.4 // 加载的组件高度
-    property real minContentItemWidth: 160  // 加载的组件最小宽度
+    property var loadItem: []          // 当前在可视区域内的组件索引
+    property real contentItemWidth: 160        // 专辑项宽度
+    property real contentItemHeight: contentItemWidth * 1.4  // 专辑项高度（宽高比）
+    property real minContentItemWidth: 160     // 最小宽度
     property real spacing: 20
-    property int columns: 4
-    property int rows: 4
+    property int columns: 4  // 列数
+    property int rows: 4     // 行数
 
     width: artistsPageListView.width - 60
     height: contentItemHeight * rows + rows * spacing
+
+    // 父对象变化时居中
     onParentChanged: {
         if(parent != null) {
             anchors.horizontalCenter = parent.horizontalCenter
@@ -27,6 +30,8 @@ Item {
     onWidthChanged: {
         setContentItemSize()
     }
+
+    // 监听滚动事件触发懒加载
     Connections {
         target: artistsPageListView
         function onContentYChanged() {
@@ -41,31 +46,34 @@ Item {
         delegate: Item {
             property int thisRows: Math.floor(index / columns)
             property int thisColumns: Math.abs((columns * thisRows) - index)
+            // 网格坐标计算
             y: if(thisRows > 0) return thisRows * contentItemHeight + thisRows*spacing
             else return 0
             x: if(thisColumns > 0) return thisColumns * contentItemWidth + (thisColumns)*spacing
             else return 0
-            visible: false
+            visible: false  // 默认隐藏，由懒加载控制
             width: contentItemWidth
             height: contentItemHeight
 
+            // 专辑项内容：封面 + 名称 + 发布日期
             Column {
                 width: parent.width
                 height: parent.height
                 spacing: 10
                 padding: 0
+
+                // 专辑封面
                 RoundImage {
                     id: albumCoverImg
                     property bool isHoverd: false
                     width: contentItemWidth
                     height: width
                     y: isHoverd ? -15 : 0
-                    source: albumsData ? albumsData[index].picUrl + "?thumbnail=" + 250 + "y" + 250
-                                              : ""
+                    source: albumsData ? albumsData[index].picUrl + "?thumbnail=" + 250 + "y" + 250 : ""
                     sourceSize: Qt.size(250,250)
 
+                    // 悬停上移动画
                     Behavior on y {
-
                         NumberAnimation {
                             duration: 300
                             easing.type: Easing.InOutQuad
@@ -76,6 +84,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        // 点击跳转到专辑详情
                         onClicked: {
                             let lb = leftBar
                             let rc = rightContent
@@ -96,6 +105,8 @@ Item {
                         }
                     }
                 }
+
+                // 专辑名称
                 Text {
                     width: parent.width
                     height: parent.height - albumCoverImg.height - parent.spacing*2 - createDate.height
@@ -105,6 +116,8 @@ Item {
                     text: albumsData[index].name
                     color: "#" + thisTheme.fontColor
                 }
+
+                // 发布日期
                 Text {
                     id: createDate
                     width: parent.width
@@ -115,10 +128,9 @@ Item {
                     color: "#AF" + thisTheme.fontColor
                 }
             }
-
-
         }
 
+        // 数量变化时重新计算尺寸
         onCountChanged: {
             setContentItemSize()
         }
@@ -127,7 +139,8 @@ Item {
         }
     }
 
-    Timer { // 加载组件函数消抖
+    // 防抖定时器：滚动后延迟加载
+    Timer {
         id: contentItemLoaderTimer
         interval: 200
         onTriggered: {
@@ -136,7 +149,7 @@ Item {
     }
 
     /*
-        让组件自适应视图 , 调整合适的大小
+        自适应组件大小和列数
     */
     function setContentItemSize() {
         var w = width
@@ -147,13 +160,12 @@ Item {
                 columns -= 1
             } else break
         }
-
         contentItemWidth = w/columns - ((columns-1) * spacing) / columns
         rows = Math.ceil(albumsData.length / columns)
-//                height = spacing * (rows) +contentItemHeight *(rows)
     }
+
     /*
-        加载组件(显示组件)或隐藏组件
+        懒加载函数：根据滚动位置显示/隐藏专辑项
     */
     function setContentItemLoader(contentY , arr = []) {
         if(arr.length <= 0) return
@@ -163,7 +175,6 @@ Item {
         let t = loadItem.slice(0,loadItem.length)
         let stY = artistsPageListView.headerItem.height
         loadItem = []
-        let startRows = contentY / contentItemHeight
         for(i = 0; i < arr.length;i++) {
             rows = Math.floor(i / columns)
             var startY = (stY + rows * contentItemHeight + (rows-1)* spacing)
@@ -174,27 +185,23 @@ Item {
                 } else break
             }
         }
-        if(loadItem[loadItem.length - 1] > contentRepeater.count ) { // 如果组件未加载那么加载
+        if(loadItem[loadItem.length - 1] > contentRepeater.count ) {
             contentRepeater.model = loadItem[loadItem.length - 1]+1
         }
         let scrollDirection = artistsPageListView.scrollDirection
-        if(scrollDirection === 0) { // 设置显示方向
-            for(i = 0 ; i < loadItem.length;i ++) { // 显示视图内组件
+        if(scrollDirection === 0) {
+            for(i = 0 ; i < loadItem.length;i ++) {
                 contentRepeater.itemAt(loadItem[i]).visible = true
             }
         } else {
-            for(i = loadItem.length - 1; i >= 0;i --) { // 显示视图内组件
+            for(i = loadItem.length - 1; i >= 0;i --) {
                 contentRepeater.itemAt(loadItem[i]).visible = true
             }
         }
-
         for(i = 0; i < t.length;i++) {
-            if(loadItem.indexOf(t[i]) === -1) { // 隐藏视图内组件
+            if(loadItem.indexOf(t[i]) === -1) {
                 contentRepeater.itemAt(t[i]).visible = false
             }
         }
-
-//                console.log("loadItems: " + JSON.stringify(loadItem))
     }
-
 }
